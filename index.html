@@ -1,0 +1,63 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hobby Steps · Spelling practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#252b43;font:16px Arial,sans-serif}main{max-width:990px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dcdcd5;padding-bottom:16px}header strong{font-size:22px;letter-spacing:-1px}.logo{background:#4d498d;color:white;border-radius:9px;display:inline-grid;place-items:center;width:36px;height:36px;margin-right:9px}#count{font-size:14px;font-weight:bold}.meter{display:inline-block;width:64px;height:7px;background:#dfdedb;border-radius:5px;overflow:hidden;margin-right:8px}.meter i{display:block;height:100%;background:#6862ac}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.055em;margin:24px 0 6px}p{margin:0 0 20px;color:#595e70;line-height:1.45}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}button,input{font:inherit}button{cursor:pointer;color:inherit}.card{position:relative;border:1px solid #dcdcd5;background:white;border-radius:15px;padding:5px;text-align:left;font-weight:700}.art{display:grid;place-items:center;background-color:var(--bg);background-image:radial-gradient(#ffffff90 1px,transparent 1px);background-size:11px 11px;border-radius:10px;height:88px;position:relative;overflow:hidden}.art span{font-size:52px;transform:rotate(-7deg);filter:drop-shadow(0 4px 2px #4442)}.label{display:block;padding:9px 8px}.done{position:absolute;top:11px;right:11px;border-radius:50%;background:#206547;color:white;padding:3px 6px}.card:hover{border-color:#655fa5}.action{background:#514a91;color:white;border:0;border-radius:10px;padding:12px 22px;font-weight:bold}.back{border:0;background:transparent;padding:15px 0;text-decoration:underline}.practice{max-width:650px;margin:0 auto}.practice .art{height:140px}.practice .art span{font-size:82px}.rung{border-left:4px solid #9892c8;border-bottom:3px solid #9892c8;width:48px;height:12px}.entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:18px 0}.group{display:inline-flex;gap:2px}.cell{display:inline-grid;place-items:center;width:clamp(17px,5vw,34px);height:clamp(34px,7vw,44px);border:1px solid #cccbd6;border-radius:5px;background:#eeedf4;font:600 clamp(16px,4vw,23px) monospace;color:#34364a}.entry input{text-align:center;background:white;border-color:#847bad;padding:0}.entry input:focus{outline:2px solid #60569d;outline-offset:0}.msg{margin:10px 0;color:#943b28;min-height:1.4em}@media(max-width:550px){main{padding:16px}.grid{gap:7px}.art{height:74px}.art span{font-size:40px}.label{font-size:14px;padding:7px 4px}.card{min-width:0;padding:3px}.practice .art{height:118px}}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.topics .art{height:130px}.topics .label{font-size:22px}.topics small{display:block;padding:0 8px 10px;color:#55586c}</style><main><header><strong><span class="logo">▟</span>Hobby Steps</strong><span id="count"></span></header><section id="screen"></section><footer style="text-align:center;margin-top:24px"><a style="color:#514a91" href="https://vk.ru/spotli59t" target="_blank" rel="noopener noreferrer">https://vk.ru/spotli59t</a></footer></main><script>
+const hobbyWords=['sewing','writing stories','skateboarding','ice-skating','knitting','collecting stamps','playing chess','boxing','fencing','football','painting','songwriting'];
+const hobbyIcons=['🪡','📖✍️','🛹','⛸️','🧶','✉️','♟️','🥊','🤺','⚽','🎨','🎼✏️'];
+const colours=['#eadcf3','#f8dfc4','#dcebc9','#d6e9f6','#f3d9df','#f5e7b9','#d9e3f5','#f8d3cb','#dcece7','#deebc9','#f6e1ce','#e4dcf4'];
+const topics=[
+  {name:'Hobby',words:hobbyWords,icons:hobbyIcons,icon:'🛹',prompt:'Выбери занятие'},
+  {name:'Character',words:['artistic','creative','daring','fit','patient','athletic','sociable','curious','determined','imaginative'],icons:['🎨','💡','🧗','💪','⏳','🏃','💬','🔎','🎯','💭✨'],icon:'💡',prompt:'Выбери качество'}
+];
+let topic=topics[0],words=topic.words,icons=topic.icons;
+const screen=document.querySelector('#screen');let done=[];
+let index,step;
+function art(i){return '<div class="art" style="--bg:'+colours[i]+'"><span aria-hidden="true">'+icons[i]+'</span></div>'}
+function meter(n,total){
+  document.querySelector('#count').innerHTML='<span class="meter"><i style="width:'+100*n/total+'%"></i></span>'+n+' / '+total;
+}
+function completed(t){return t.words.filter(w=>done.includes(w)).length}
+function menu(){
+  meter(done.length,topics.reduce((sum,t)=>sum+t.words.length,0));
+  screen.innerHTML='<h1>Что тренируем?</h1><div class="topics">'+topics.map((t,i)=>
+    '<button class="card" onclick="openTopic('+i+')"><div class="art" style="--bg:'+colours[i]+'"><span>'+t.icon+'</span></div><span class="label">'+t.name+'</span><small>'+completed(t)+' / '+t.words.length+'</small></button>'
+  ).join('')+'</div>';
+}
+function openTopic(i){topic=topics[i];words=topic.words;icons=topic.icons;home()}
+function home(){
+  meter(completed(topic),words.length);
+  screen.innerHTML='<button class="back" onclick="menu()">Обе темы</button><h1>'+topic.name+' collection</h1><p>'+topic.prompt+' и собери слово по буквам.</p><div class="grid">' +words.map((w,i)=>'<button class="card" onclick="start('+i+')">'+art(i)+'<span class="label">'+w+'</span>'+(done.includes(w)?'<b class="done" aria-label="Пройдено">✓</b>':'')+'</button>').join('')+'</div>'}
+function start(i){index=i;step=0;practice();window.scrollTo(0,0)}
+function practice(){
+const word=words[index], target=word.replaceAll(' ',''), total=target.length;
+let position=0;
+const groups=word.split(' ').map(part=>{
+  const cells=[...part].map(character=>{
+    position++;
+    if(position>step)return '<span class="cell">'+character+'</span>';
+    return '<input class="cell" aria-label="Клетка '+position+'" autocomplete="off" autocapitalize="none" spellcheck="false">';
+  });
+  return '<span class="group">'+cells.join('')+'</span>';
+}).join(' ');
+screen.innerHTML='<div class="practice"><button class="back" onclick="home()">К карточкам</button>'+art(index)+'<h1>Spelling ladder</h1><p>'+(step?'Шаг '+step+' из '+total+' · '+(step===total?'Напиши целиком по памяти.':'Введи пропущенное начало.'):'Посмотри на слово и запомни, как оно пишется.')+'</p>'+Array.from({length:Math.min(step,5)},(_,i)=>'<div class="rung" style="margin-left:'+i*9+'px"></div>').join('')+'<form><div class="entry" style="margin-left:'+Math.min(step,5)*6+'px">'+groups+'</div><button class="action">'+(step?'Check ✓':'Next')+'</button><div class="msg" role="status"></div></form></div>';
+const inputs=[...screen.querySelectorAll('.entry input')];
+inputs.forEach((input,i)=>{
+  input.onfocus=()=>input.select();
+  input.oninput=()=>{
+    const chars=[...input.value.replace(/\s/g,'')];
+    input.value='';
+    chars.slice(0,inputs.length-i).forEach((c,j)=>inputs[i+j].value=c);
+    if(chars.length)inputs[Math.min(i+chars.length,inputs.length-1)].focus();
+  };
+  input.onkeydown=e=>{
+    if(e.key==='Backspace'&&!input.value&&i){e.preventDefault();inputs[i-1].focus();inputs[i-1].value=''}
+  };
+});
+inputs[0]?.focus();
+screen.querySelector('form').onsubmit=e=>{
+e.preventDefault();
+const wrong=inputs.find((el,i)=>el.value.toLowerCase()!==target[i]);
+if(wrong){screen.querySelector('.msg').textContent='Проверь заполненные клеточки и попробуй ещё раз.';wrong.focus();wrong.select();return}
+if(step===total){if(!done.includes(word))done.push(word);home();screen.querySelectorAll('.card')[index].focus()}else{step++;practice()}}}
+menu();
+</script></html>
